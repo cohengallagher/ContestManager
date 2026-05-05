@@ -1,0 +1,60 @@
+﻿@{
+    ViewData["Title"] = "Programming contest manager";
+}
+
+<div class="row align-items-center g-4 mb-4">
+    <div class="col-lg-7">
+        <h1 class="display-5 fw-bold">Programming contest manager</h1>
+        <p class="lead text-muted">
+            Register contestants, track check in, filter by division, and review summary numbers from one place.
+        </p>
+        <a class="btn btn-primary me-2" asp-controller="Contestants" asp-action="Create">Add contestant</a>
+        <a class="btn btn-outline-primary me-2" asp-controller="Contestants" asp-action="Index">View contestants</a>
+        <a class="btn btn-outline-dark" asp-controller="LiveSchedule" asp-action="LiveBoard">Live board</a>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h2 class="h5">Quick stats</h2>
+                <dl class="row mb-0">
+                    <dt class="col-7">Total contestants</dt>
+                    <dd class="col-5 text-end">@ViewBag.TotalContestants</dd>
+                    <dt class="col-7">Checked in</dt>
+                    <dd class="col-5 text-end text-success">@ViewBag.CheckedIn</dd>
+                    <dt class="col-7">Not checked in</dt>
+                    <dd class="col-5 text-end text-danger">@ViewBag.NotCheckedIn</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h3 class="h6">Contestants</h3>
+                <p class="text-muted small">Search, filter, edit, delete, and open details for each registration.</p>
+                <a class="stretched-link text-decoration-none" asp-controller="Contestants" asp-action="Index">Open list</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h3 class="h6">Summary report</h3>
+                <p class="text-muted small">Totals, division grouping, and who still needs check in.</p>
+                <a class="stretched-link text-decoration-none" asp-controller="Reports" asp-action="Index">Open report</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h3 class="h6">Live board</h3>
+                <p class="text-muted small">Timeline for today with live, upcoming, and past states.</p>
+                <a class="stretched-link text-decoration-none" asp-controller="LiveSchedule" asp-action="LiveBoard">Open board</a>
+            </div>
+        </div>
+    </div>
+</div>

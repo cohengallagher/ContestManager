@@ -1,0 +1,23 @@
+@model Contestant
+@{
+    ViewData["Title"] = "Delete contestant";
+}
+
+<h1 class="h3 mb-3 text-danger">Delete contestant</h1>
+
+<p>You are about to remove <strong>@Model.FirstName @Model.LastName</strong>. This cannot be undone.</p>
+
+<dl class="row small text-muted">
+    <dt class="col-sm-3">School</dt>
+    <dd class="col-sm-9">@Model.School</dd>
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+    <dt class="col-sm-3">Division</dt>
+    <dd class="col-sm-9">@Model.DivisionEvent</dd>
+</dl>
+
+<form asp-action="Delete" asp-controller="Contestants" method="post" asp-route-id="@Model.ContestantId">
+    <input type="hidden" asp-for="ContestantId" />
+    <button type="submit" class="btn btn-danger">Delete permanently</button>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.ContestantId">Cancel</a>
+</form>

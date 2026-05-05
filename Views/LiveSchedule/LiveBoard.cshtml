@@ -1,0 +1,123 @@
+@model LiveBoardViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Live competition board";
+    var slotJson = JsonSerializer.Serialize(
+        Model.Slots.Select(s => new { startsAt = s.StartsAt, endsAt = s.EndsAt, title = s.Title, phase = s.Phase }));
+}
+
+<div class="live-board-hero text-white p-4 rounded-4 mb-4 shadow">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+        <div>
+            <p class="text-uppercase small mb-1 opacity-75">Contest day</p>
+            <h1 class="h3 mb-2">@Model.DayLabel</h1>
+            <p class="mb-0 opacity-90">Server time when this page was built: <span id="server-now">@Model.ServerNow.ToString("T")</span></p>
+        </div>
+        <div class="text-lg-end">
+            <p class="text-uppercase small mb-1 opacity-75">Clock</p>
+            <div class="display-6 fw-bold" id="live-clock">@Model.ServerNow.ToString("T")</div>
+            <p class="small mb-0 opacity-90" id="countdown-label"></p>
+        </div>
+    </div>
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-auto">
+        <label class="form-label" for="day">Jump to date</label>
+        <input class="form-control" type="date" id="day" name="day" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary" type="submit">Load day</button>
+    </div>
+</form>
+
+<div class="timeline position-relative">
+    <div class="timeline-line"></div>
+    @foreach (var slot in Model.Slots)
+    {
+        var cardClass = slot.Phase switch
+        {
+            "Live" => "border-success shadow-lg live-pulse",
+            "Past" => "border-0 opacity-75",
+            _ => "border-0"
+        };
+        var badgeClass = slot.Phase switch
+        {
+            "Live" => "bg-success",
+            "Past" => "bg-secondary",
+            _ => "bg-primary"
+        };
+        <div class="timeline-item mb-4">
+            <div class="card @cardClass">
+                <div class="card-body d-flex flex-column flex-md-row justify-content-between gap-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="badge @badgeClass">@slot.Phase</span>
+                            <span class="badge bg-dark">@slot.DivisionEvent</span>
+                        </div>
+                        <h2 class="h5 mb-1">@slot.Title</h2>
+                        <p class="text-muted mb-0">Board or room: <strong>@slot.BoardLabel</strong></p>
+                    </div>
+                    <div class="text-md-end">
+                        <p class="mb-1 fw-semibold">@slot.StartsAt.ToString("t")</p>
+                        <p class="mb-0 text-muted">through @slot.EndsAt.ToString("t")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (Model.Slots.Count == 0)
+{
+    <div class="alert alert-warning">No schedule rows exist for this day yet. Visit the site on a new day or adjust the date picker after data exists.</div>
+}
+
+@section Scripts {
+    <script>
+        // clock ticks without full page reload
+        (function () {
+            const clockEl = document.getElementById('live-clock');
+            const labelEl = document.getElementById('countdown-label');
+            const slots = @Html.Raw(slotJson);
+
+            function tick() {
+                const now = new Date();
+                if (clockEl) {
+                    clockEl.textContent = now.toLocaleTimeString();
+                }
+
+                if (!labelEl || !Array.isArray(slots)) {
+                    return;
+                }
+
+                const live = slots.find(function (s) {
+                    const start = new Date(s.startsAt);
+                    const end = new Date(s.endsAt);
+                    return now >= start && now <= end;
+                });
+
+                const next = slots.find(function (s) {
+                    return new Date(s.startsAt) > now;
+                });
+
+                if (live) {
+                    labelEl.textContent = 'On deck now: ' + live.title;
+                    return;
+                }
+
+                if (next) {
+                    const diffMs = new Date(next.startsAt) - now;
+                    const minutes = Math.max(0, Math.round(diffMs / 60000));
+                    labelEl.textContent = 'Next block begins in about ' + minutes + ' minutes';
+                    return;
+                }
+
+                labelEl.textContent = 'No upcoming blocks for this loaded day';
+            }
+
+            setInterval(tick, 1000);
+            tick();
+        })();
+    </script>
+}
